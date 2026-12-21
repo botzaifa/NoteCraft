@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { NextRequest, NextResponse } from "next/server";
 import puppeteer from "puppeteer-core";
+import chromium from "@sparticuz/chromium";
 import { compileMarkdown } from "@/lib/markdown";
 import { buildDocumentCss, buildDocumentHeaderHtml, getPdfPageBackground } from "@/lib/document-styles";
 import { getInlinedPdfAssetCss } from "@/lib/pdf-assets";
@@ -9,8 +10,14 @@ import { DEFAULT_SETTINGS, DocumentSettings, getMarginMm, getPaperDimensions } f
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-function findChromiumExecutable(): string | null {
-  const candidates = [
+interface LaunchConfig {
+  executablePath: string;
+  args: string[];
+  headless: true | "shell";
+}
+
+async function resolveBrowserLaunchConfig(): Promise<LaunchConfig> {
+  const localCandidates = [
     process.env.PUPPETEER_EXECUTABLE_PATH,
     "/snap/bin/chromium",
     "/usr/bin/chromium",
@@ -19,12 +26,44 @@ function findChromiumExecutable(): string | null {
     "/usr/bin/google-chrome-stable",
   ].filter((p): p is string => Boolean(p));
 
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      return candidate;
+  const isVercel = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+  if (!isVercel) {
+    for (const candidate of localCandidates) {
+      if (fs.existsSync(candidate)) {
+        return {
+          executablePath: candidate,
+          headless: true,
+          args: [
+            "--no-sandbox",
+            "--disable-setuid-sandbox",
+            "--disable-dev-shm-usage",
+            "--disable-gpu",
+          ],
+        };
+      }
     }
+  } else if (process.env.PUPPETEER_EXECUTABLE_PATH && fs.existsSync(process.env.PUPPETEER_EXECUTABLE_PATH)) {
+    return {
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
+      headless: true,
+      args: [
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+      ],
+    };
   }
-  return null;
+
+  // Serverless fallback (Vercel / AWS Lambda) via @sparticuz/chromium
+  chromium.setGraphicsMode = false;
+  const executablePath = await chromium.executablePath();
+  return {
+    executablePath,
+    args: chromium.args.filter((arg) => !arg.startsWith("--headless")),
+    headless: "shell",
+  };
 }
 
 function sanitizeFilename(title: string): string {
@@ -53,13 +92,7 @@ export async function POST(req: NextRequest) {
       ...(body.settings ?? {}),
     };
 
-    const executablePath = findChromiumExecutable();
-    if (!executablePath) {
-      return NextResponse.json(
-        { error: "Chromium executable not found on server." },
-        { status: 500 }
-      );
-    }
+    const launchConfig = await resolveBrowserLaunchConfig();
 
     const compiled = compileMarkdown(markdown, {
       sectionPageBreak: settings.sectionPageBreak,
@@ -93,14 +126,9 @@ export async function POST(req: NextRequest) {
 </html>`;
 
     browser = await puppeteer.launch({
-      executablePath,
-      headless: true,
-      args: [
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-gpu",
-      ],
+      executablePath: launchConfig.executablePath,
+      headless: launchConfig.headless,
+      args: launchConfig.args,
     });
 
     const page = await browser.newPage();

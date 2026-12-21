@@ -4,7 +4,7 @@ import path from "node:path";
 let cachedAssetCss: string | null = null;
 
 function inlineFontUrls(cssContent: string, baseDir: string): string {
-  // Replace url(./files/...) or url(fonts/...) with base64 data URIs for .woff2 files
+  // Replace url(./files/...) with base64 data URIs for .woff2 files
   return cssContent.replace(
     /url\((['"]?)([^)'"]+\.woff2)\1\)\s*format\((['"]?)woff2\3\)(?:,\s*url\([^)]+\)\s*format\([^)]+\))*/g,
     (fullMatch, _q1, relPath) => {
@@ -26,10 +26,10 @@ function loadFontsourceLatinCss(pkgName: string, files: string[]): string {
     const cssPath = path.join(pkgDir, file);
     if (!fs.existsSync(cssPath)) continue;
     const raw = fs.readFileSync(cssPath, "utf8");
-    // Extract only the latin @font-face block to keep PDF HTML lightweight
+    // @fontsource v5 uses comments like /* source-serif-4-latin-400-normal */
     const blocks = raw.split(/(?=\/\*\s*[^*]+\s*\*\/)/g);
     for (const block of blocks) {
-      if (/\/\*\s*latin\s*\*\//.test(block) || !/\/\*/.test(block)) {
+      if (/\/\*[^*]*-latin-\d+-[^*]*\*\//.test(block)) {
         chunks.push(inlineFontUrls(block, pkgDir));
       }
     }
@@ -44,14 +44,14 @@ function loadKatexCss(): string {
   if (!fs.existsSync(cssPath)) return "";
 
   const raw = fs.readFileSync(cssPath, "utf8");
-  // katex.min.css lists woff2, woff, ttf inside each src: ...; keep only woff2 data URI
+  // Minified katex.min.css omits the trailing semicolon before `}`, so stop at `;` OR `}`.
   return raw.replace(
-    /src:\s*url\((fonts\/[^)]+\.woff2)\)\s*format\(["']woff2["']\)[^;]*;/g,
+    /src:\s*url\((fonts\/[^)]+\.woff2)\)\s*format\(["']woff2["']\)[^;}]*/g,
     (match, relPath) => {
       const resolved = path.resolve(katexDistDir, relPath);
       if (!fs.existsSync(resolved)) return match;
       const b64 = fs.readFileSync(resolved).toString("base64");
-      return `src:url("data:font/woff2;base64,${b64}") format("woff2");`;
+      return `src:url("data:font/woff2;base64,${b64}") format("woff2")`;
     }
   );
 }
