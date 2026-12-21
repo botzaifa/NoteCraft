@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Check, Sparkles, X, CheckCircle2 } from "lucide-react";
+import { Check, RemoveFormatting, X, CheckCircle2 } from "lucide-react";
 import { cleanChatGptNotes } from "@/lib/clean-notes";
 
 interface CleanNotesModalProps {
@@ -121,7 +121,7 @@ export function CleanNotesModal({
         <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF2FC] dark:bg-[#1E2540] text-[#475599] dark:text-[#A5B4FC]">
-              <Sparkles className="h-4 w-4" />
+              <RemoveFormatting className="h-4 w-4" />
             </div>
             <div>
               <h2
@@ -131,7 +131,7 @@ export function CleanNotesModal({
                 Clean Notes
               </h2>
               <p className="text-[12px] text-neutral-500 dark:text-neutral-400">
-                Review changes before applying — your original notes remain recoverable.
+                Review changes before applying. Your original notes remain recoverable.
               </p>
             </div>
           </div>
@@ -172,7 +172,7 @@ export function CleanNotesModal({
                       <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4F5D95] dark:text-[#818CF8]" />
                       <div>
                         <span className="font-medium text-neutral-800 dark:text-neutral-200">{c.label}</span>
-                        <span className="text-neutral-500 dark:text-neutral-400"> — {c.detail}</span>
+                        <span className="text-neutral-500 dark:text-neutral-400">: {c.detail}</span>
                       </div>
                     </li>
                   ))}

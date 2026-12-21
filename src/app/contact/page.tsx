@@ -10,9 +10,9 @@ import {
 import { CONTACT_RECIPIENT_EMAIL } from "@/lib/contact/schema";
 
 export const metadata: Metadata = {
-  title: "Contact — NoteCraft",
+  title: "Contact | NoteCraft",
   description:
-    "Contact Huzaifa Khan (botzaifa), report a NoteCraft bug, or suggest new PDF styles and Markdown features.",
+    "Contact Huzaifa Khan (botzaifa), report a bug, or suggest a feature for NoteCraft.",
 };
 
 export default function ContactPage() {
@@ -38,14 +38,11 @@ export default function ContactPage() {
         </nav>
 
         <header className="mt-4 pb-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            Support &amp; Suggestions
-          </p>
-          <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 sm:text-4xl">
-            Contact &amp; Feedback
+          <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 sm:text-4xl">
+            Contact
           </h1>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
-            Run into a LaTeX or PDF layout issue, or have a suggestion for NoteCraft? Leave a note here or reach out directly.
+          <p className="mt-2.5 max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+            Found a bug, a broken LaTeX case, or have an idea? Send a note below or reach out directly.
           </p>
         </header>
 

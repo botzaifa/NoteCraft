@@ -3,9 +3,9 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions — NoteCraft",
+  title: "Terms & Conditions | NoteCraft",
   description:
-    "Terms and conditions for using the NoteCraft Markdown to PDF web application.",
+    "Terms and conditions for using NoteCraft.",
 };
 
 export default function TermsPage() {

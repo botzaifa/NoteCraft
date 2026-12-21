@@ -276,7 +276,7 @@ export function buildDocumentCss(
       width: 48px;
       height: 3px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #6E7EE0, #A5B4FC);
+      background: #6E7EE0;
     }
 
     .nc-doc .nc-toc {
@@ -470,7 +470,7 @@ export function buildDocumentCss(
       width: 48px;
       height: 3px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #5361A8, #8FA1E3);
+      background: #5361A8;
     }
 
     .nc-doc .nc-toc {

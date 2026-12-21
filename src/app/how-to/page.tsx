@@ -5,17 +5,17 @@ import {
   Download,
   FilePlus2,
   Moon,
+  RemoveFormatting,
   SlidersHorizontal,
-  Sparkles,
   Type,
 } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-  title: "How to Use NoteCraft — Markdown to PDF Guide",
+  title: "How to | NoteCraft",
   description:
-    "Step-by-step tutorial on turning ChatGPT or other AI study notes and Markdown into formatted PDFs with NoteCraft.",
+    "How to convert ChatGPT or other AI study notes and Markdown into PDFs with NoteCraft.",
 };
 
 const CHEATSHEET_ROWS = [
@@ -68,15 +68,12 @@ export default function HowToPage() {
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 space-y-8">
         {/* Hero */}
-        <section className="rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-7 sm:p-9 shadow-2xs">
-          <span className="inline-flex items-center rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 px-2.5 py-0.5 text-[11.5px] font-medium text-neutral-600 dark:text-neutral-400">
-            Getting Started Guide
-          </span>
-          <h1 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
+        <section className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-7 sm:p-9">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
             How to turn ChatGPT or other AI notes into a clean PDF
           </h1>
           <p className="mt-2.5 max-w-2xl text-[14.5px] leading-relaxed text-neutral-600 dark:text-neutral-400">
-            NoteCraft is free to use and turns pasted ChatGPT, Claude, Gemini, or other AI study guides and raw Markdown into typeset, searchable PDFs. Follow these four quick steps to get started.
+            NoteCraft is free to use and turns pasted ChatGPT, Claude, Gemini, or other AI notes and Markdown into searchable PDFs. Here is how it works.
           </p>
 
           {/* 4-Step Quick Workflow */}
@@ -181,11 +178,11 @@ export default function HowToPage() {
         </section>
 
         {/* Clean Notes Explanation */}
-        <section className="rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-7 shadow-2xs">
+        <section className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-7">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4.5 w-4.5 text-[#475599] dark:text-[#8C9BF0]" />
+            <RemoveFormatting className="h-4.5 w-4.5 text-[#475599] dark:text-[#8C9BF0]" />
             <h2 className="text-[17px] font-semibold text-neutral-900 dark:text-neutral-100">
-              How &ldquo;Clean Notes&rdquo; Works Safely
+              How &ldquo;Clean Notes&rdquo; works
             </h2>
           </div>
           <p className="mt-2.5 text-[14px] leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -253,7 +250,7 @@ export default function HowToPage() {
               Ready to create your study PDF?
             </h2>
             <p className="mt-0.5 text-[13.5px] text-neutral-500 dark:text-neutral-400">
-              Free to use. Your notes and settings are automatically saved in your browser—no login required.
+              Free to use. Drafts and settings stay saved in your browser with no login required.
             </p>
           </div>
           <Link

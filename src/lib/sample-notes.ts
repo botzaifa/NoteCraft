@@ -60,7 +60,7 @@ def power_spectrum(signal: np.ndarray, sample_rate: float):
     return freqs, spectrum
 \`\`\`
 
-> **Exam Tip:** Remember **Parseval's Theorem** — total signal energy is conserved across domains:
+> **Exam Tip:** Remember **Parseval's Theorem**: total signal energy is conserved across domains:
 > $$\\int_{-\\infty}^{\\infty} |f(t)|^2\\, dt = \\frac{1}{2\\pi} \\int_{-\\infty}^{\\infty} |\\hat{f}(\\omega)|^2\\, d\\omega$$
 
 ## 4. Quick Review Checklist
@@ -68,5 +68,5 @@ def power_spectrum(signal: np.ndarray, sample_rate: float):
 - Verify **Nyquist criterion**: sample rate $f_s > 2 f_{\\max}$ to avoid aliasing.
 - Apply a **Hann or Hamming window** before taking an FFT of a finite segment to reduce spectral leakage.
 - Use \`np.fft.fftshift\` when plotting centered double-sided spectra.
-- Reference: [MIT OpenCourseWare — Signals and Systems](https://ocw.mit.edu)
+- Reference: [MIT OpenCourseWare: Signals and Systems](https://ocw.mit.edu)
 `;

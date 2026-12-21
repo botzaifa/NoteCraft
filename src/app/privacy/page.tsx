@@ -3,9 +3,9 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Footer } from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — NoteCraft",
+  title: "Privacy Policy | NoteCraft",
   description:
-    "How NoteCraft handles your notes, local browser storage, and PDF exports.",
+    "How NoteCraft handles your notes, browser storage, and PDF exports.",
 };
 
 export default function PrivacyPage() {

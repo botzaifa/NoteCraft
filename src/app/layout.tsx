@@ -22,9 +22,9 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NoteCraft — Markdown to Beautiful Study PDFs",
+  title: "NoteCraft",
   description:
-    "Free to use. Paste ChatGPT or other AI study notes, edit Markdown with live paper preview, choose Minimal or Aesthetic design styles, and export genuine formatted PDFs.",
+    "Free Markdown to PDF converter for ChatGPT and other AI study notes. Works in your browser with LaTeX math and clean paper previews.",
 };
 
 const THEME_INIT_SCRIPT = `
