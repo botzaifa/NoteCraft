@@ -237,60 +237,208 @@ export async function POST(req: NextRequest) {
           }
         }
 
-        if (!sectionPageBreak) return;
-
-        // If TOC spilled onto page 2+, force the first section heading onto page 3+
-        if (tocSpilled) {
-          const allTocs = doc.querySelectorAll(".nc-toc");
-          const lastToc = allTocs[allTocs.length - 1];
-          if (lastToc) {
-            let sibling = lastToc.nextElementSibling;
-            while (sibling) {
-              if (/^H[12]$/.test(sibling.tagName)) {
-                sibling.classList.add("nc-section-break");
-                break;
+        if (sectionPageBreak) {
+          // If TOC spilled onto page 2+, force the first section heading onto page 3+
+          if (tocSpilled) {
+            const allTocs = doc.querySelectorAll(".nc-toc");
+            const lastToc = allTocs[allTocs.length - 1];
+            if (lastToc) {
+              let sibling = lastToc.nextElementSibling;
+              while (sibling) {
+                if (/^H[12]$/.test(sibling.tagName)) {
+                  sibling.classList.add("nc-section-break");
+                  break;
+                }
+                sibling = sibling.nextElementSibling;
               }
-              sibling = sibling.nextElementSibling;
+            }
+          }
+
+          // Group children by .nc-section-break and vertically center sparse pages
+          const children = Array.from(doc.children) as HTMLElement[];
+          const groups: HTMLElement[][] = [];
+          let currentGroup: HTMLElement[] = [];
+
+          for (const child of children) {
+            if (child.classList.contains("nc-section-break") && currentGroup.length > 0) {
+              groups.push(currentGroup);
+              currentGroup = [child];
+            } else {
+              currentGroup.push(child);
+            }
+          }
+          if (currentGroup.length > 0) groups.push(currentGroup);
+
+          for (let gIdx = 0; gIdx < groups.length; gIdx++) {
+            const grp = groups[gIdx];
+            const firstRect = grp[0].getBoundingClientRect();
+            const lastRect = grp[grp.length - 1].getBoundingClientRect();
+            const groupHeight = lastRect.bottom - firstRect.top;
+
+            if (groupHeight > 0 && groupHeight < printableH * 0.6) {
+              const wrapper = document.createElement("div");
+              wrapper.className =
+                gIdx > 0
+                  ? "nc-centered-page nc-centered-page-break"
+                  : "nc-centered-page";
+              wrapper.style.minHeight = `${Math.max(120, printableH - 6)}px`;
+
+              grp[0].classList.remove("nc-section-break");
+              doc.insertBefore(wrapper, grp[0]);
+              for (const node of grp) {
+                wrapper.appendChild(node);
+              }
             }
           }
         }
 
-        // Group children by .nc-section-break and vertically center sparse pages
-        const children = Array.from(doc.children) as HTMLElement[];
-        const groups: HTMLElement[][] = [];
-        let currentGroup: HTMLElement[] = [];
+        // Compute exact 1-based page number for every heading id and fill TOC entries
+        const headingPages: Record<string, number> = {};
+        let currentPage = 1;
+        let cursorY = 0;
+        let prevMarginBottom = 0;
 
-        for (const child of children) {
-          if (child.classList.contains("nc-section-break") && currentGroup.length > 0) {
-            groups.push(currentGroup);
-            currentGroup = [child];
-          } else {
-            currentGroup.push(child);
+        const isAtomicBlock = (el: HTMLElement): boolean => {
+          return (
+            el.classList.contains("nc-centered-page") ||
+            el.classList.contains("katex-display") ||
+            el.tagName === "PRE" ||
+            el.tagName === "BLOCKQUOTE" ||
+            el.tagName === "IMG"
+          );
+        };
+
+        const hasPageBreakBefore = (el: HTMLElement): boolean => {
+          return (
+            el.classList.contains("nc-section-break") ||
+            el.classList.contains("nc-centered-page-break") ||
+            el.classList.contains("nc-toc-continued")
+          );
+        };
+
+        const advanceForElement = (el: HTMLElement, nextEl: HTMLElement | null) => {
+          const cs = window.getComputedStyle(el);
+          const mt = parseFloat(cs.marginTop || "0") || 0;
+          const mb = parseFloat(cs.marginBottom || "0") || 0;
+          const h = el.getBoundingClientRect().height;
+
+          if (cursorY > 0 && hasPageBreakBefore(el)) {
+            currentPage++;
+            cursorY = 0;
+            prevMarginBottom = 0;
           }
-        }
-        if (currentGroup.length > 0) groups.push(currentGroup);
 
-        for (let gIdx = 0; gIdx < groups.length; gIdx++) {
-          const grp = groups[gIdx];
-          const firstRect = grp[0].getBoundingClientRect();
-          const lastRect = grp[grp.length - 1].getBoundingClientRect();
-          const groupHeight = lastRect.bottom - firstRect.top;
+          // Centered single-page wrapper owns its full page
+          if (el.classList.contains("nc-centered-page")) {
+            el.querySelectorAll("h1[id], h2[id], h3[id]").forEach((hEl) => {
+              const id = hEl.getAttribute("id");
+              if (id && headingPages[id] === undefined) {
+                headingPages[id] = currentPage;
+              }
+            });
+            cursorY = printableH;
+            prevMarginBottom = 0;
+            return;
+          }
 
-          if (groupHeight > 0 && groupHeight < printableH * 0.6) {
-            const wrapper = document.createElement("div");
-            wrapper.className =
-              gIdx > 0
-                ? "nc-centered-page nc-centered-page-break"
-                : "nc-centered-page";
-            wrapper.style.minHeight = `${Math.max(120, printableH - 6)}px`;
+          const effectiveMt = cursorY === 0 ? 0 : Math.max(prevMarginBottom, mt);
 
-            grp[0].classList.remove("nc-section-break");
-            doc.insertBefore(wrapper, grp[0]);
-            for (const node of grp) {
-              wrapper.appendChild(node);
+          // Split large tables row-by-row for accurate tracking across multi-page tables
+          if (el.tagName === "TABLE" && cursorY + effectiveMt + h > printableH) {
+            const thead = el.querySelector("thead") as HTMLElement | null;
+            const theadH = thead ? thead.getBoundingClientRect().height : 0;
+            const rows = Array.from(el.querySelectorAll("tbody tr")) as HTMLElement[];
+            if (rows.length > 0) {
+              if (cursorY > 0 && cursorY + effectiveMt + theadH + rows[0].getBoundingClientRect().height > printableH) {
+                currentPage++;
+                cursorY = 0;
+                prevMarginBottom = 0;
+              }
+              cursorY += (cursorY === 0 ? 0 : effectiveMt) + theadH;
+              for (const row of rows) {
+                const rh = row.getBoundingClientRect().height || 24;
+                if (cursorY > 0 && cursorY + rh > printableH) {
+                  currentPage++;
+                  cursorY = theadH;
+                }
+                cursorY += rh;
+              }
+              prevMarginBottom = mb;
+              return;
             }
           }
+
+          // Split large lists item-by-item for accurate tracking
+          if ((el.tagName === "UL" || el.tagName === "OL") && cursorY + effectiveMt + h > printableH) {
+            const items = Array.from(el.children) as HTMLElement[];
+            if (items.length > 0) {
+              let started = false;
+              for (const li of items) {
+                const lcs = window.getComputedStyle(li);
+                const lm = Math.max(
+                  parseFloat(lcs.marginTop || "0") || 0,
+                  parseFloat(lcs.marginBottom || "0") || 0
+                );
+                const lh = li.getBoundingClientRect().height + lm;
+                const gap = !started && cursorY > 0 ? effectiveMt : 0;
+                if (cursorY > 0 && cursorY + gap + lh > printableH) {
+                  currentPage++;
+                  cursorY = 0;
+                  prevMarginBottom = 0;
+                }
+                cursorY += (cursorY === 0 ? 0 : gap) + lh;
+                started = true;
+              }
+              prevMarginBottom = mb;
+              return;
+            }
+          }
+
+          // Keep headings attached to following content
+          let lookahead = 0;
+          if (/^H[1-4]$/.test(el.tagName) && nextEl) {
+            const ncs = window.getComputedStyle(nextEl);
+            const nmt = parseFloat(ncs.marginTop || "0") || 0;
+            lookahead = Math.max(mb, nmt) + Math.min(nextEl.getBoundingClientRect().height, 72);
+          }
+
+          if (
+            cursorY > 0 &&
+            (isAtomicBlock(el) || /^H[1-4]$/.test(el.tagName) || el.classList.contains("nc-toc")) &&
+            cursorY + effectiveMt + h + lookahead > printableH
+          ) {
+            currentPage++;
+            cursorY = 0;
+            prevMarginBottom = 0;
+          } else if (cursorY > 0 && cursorY + effectiveMt + h > printableH) {
+            const total = cursorY + effectiveMt + h;
+            const extraPages = Math.floor(total / printableH);
+            currentPage += extraPages;
+            cursorY = total % printableH;
+            prevMarginBottom = mb;
+            return;
+          }
+
+          const finalMt = cursorY === 0 ? 0 : Math.max(prevMarginBottom, mt);
+          if (/^H[1-3]$/.test(el.tagName) && el.id && headingPages[el.id] === undefined) {
+            headingPages[el.id] = currentPage;
+          }
+          cursorY += finalMt + h;
+          prevMarginBottom = mb;
+        };
+
+        const flowChildren = Array.from(doc.children) as HTMLElement[];
+        for (let i = 0; i < flowChildren.length; i++) {
+          advanceForElement(flowChildren[i], flowChildren[i + 1] ?? null);
         }
+
+        // Fill every TOC entry page number across initial & continued TOCs
+        doc.querySelectorAll(".nc-toc-page[data-toc-target]").forEach((span) => {
+          const targetId = span.getAttribute("data-toc-target");
+          if (targetId && headingPages[targetId] !== undefined) {
+            span.textContent = String(headingPages[targetId]);
+          }
+        });
       },
       {
         sectionPageBreak: settings.sectionPageBreak,

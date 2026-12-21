@@ -368,7 +368,41 @@ function paginateMeasuredContainer(
   }
 
   flushPage();
-  return pages.length > 0 ? pages : [{ html: "", usedHeight: 0, isContinuation: false }];
+
+  if (pages.length === 0) {
+    return [{ html: "", usedHeight: 0, isContinuation: false }];
+  }
+
+  // Map every heading id to its exact 1-based page number
+  const headingPageMap: Record<string, number> = {};
+  const temp = document.createElement("div");
+
+  for (let pIdx = 0; pIdx < pages.length; pIdx++) {
+    temp.innerHTML = pages[pIdx].html;
+    const headings = temp.querySelectorAll("h1[id], h2[id], h3[id]");
+    headings.forEach((h) => {
+      const id = h.getAttribute("id");
+      if (id && headingPageMap[id] === undefined) {
+        headingPageMap[id] = pIdx + 1;
+      }
+    });
+  }
+
+  // Inject page numbers into every TOC entry (including continued TOC pages)
+  return pages.map((page) => {
+    if (!page.html.includes("nc-toc-page")) return page;
+    temp.innerHTML = page.html;
+    temp.querySelectorAll(".nc-toc-page[data-toc-target]").forEach((span) => {
+      const targetId = span.getAttribute("data-toc-target");
+      if (targetId && headingPageMap[targetId] !== undefined) {
+        span.textContent = String(headingPageMap[targetId]);
+      }
+    });
+    return {
+      ...page,
+      html: temp.innerHTML,
+    };
+  });
 }
 
 export function DocumentPreview({

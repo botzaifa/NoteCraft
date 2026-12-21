@@ -90,7 +90,7 @@ export function buildDocumentHeaderHtml(
         const cls = `nc-toc-item nc-toc-level-${h.level}`;
         const safeText = escapeHtml(h.text);
         const safeId = escapeHtml(h.id);
-        return `<li class="${cls}"><a href="#${safeId}">${safeText}</a></li>`;
+        return `<li class="${cls}"><a href="#${safeId}"><span class="nc-toc-text">${safeText}</span><span class="nc-toc-leader" aria-hidden="true"></span><span class="nc-toc-page" data-toc-target="${safeId}"></span></a></li>`;
       })
       .join("\n");
 
@@ -1125,6 +1125,42 @@ export function buildDocumentCss(
     .nc-doc .nc-toc-continued {
       margin-top: 0;
       padding-top: 1.05em;
+    }
+
+    .nc-doc .nc-toc-item a {
+      display: flex;
+      align-items: baseline;
+      width: 100%;
+      gap: 0.35em;
+    }
+
+    .nc-doc .nc-toc-text {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .nc-doc .nc-toc-leader {
+      flex: 1 1 auto;
+      min-width: 1.2em;
+      border-bottom: 1px dotted ${
+        isDark
+          ? isAesthetic
+            ? "#3E4A6B"
+            : "#52525B"
+          : isAesthetic
+            ? "#C3CBE0"
+            : "#B8B8BE"
+      };
+      transform: translateY(-0.18em);
+    }
+
+    .nc-doc .nc-toc-page {
+      flex: 0 0 auto;
+      min-width: 1.5em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--nc-muted);
+      font-weight: 500;
     }
 
     .nc-doc p {
