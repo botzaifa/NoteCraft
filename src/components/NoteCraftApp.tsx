@@ -6,11 +6,12 @@ import {
   Download,
   Eye,
   FilePlus2,
-  HelpCircle,
   Loader2,
+  Moon,
   PencilLine,
   RotateCcw,
   SlidersHorizontal,
+  Sun,
 } from "lucide-react";
 import {
   DEFAULT_SETTINGS,
@@ -197,14 +198,14 @@ export function NoteCraftApp() {
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#FAFAFA] text-neutral-900">
+    <div className="flex h-screen flex-col overflow-hidden bg-[#FAFAFA] dark:bg-[#0B0B0E] text-neutral-900 dark:text-neutral-100">
       {/* Top Navigation */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-neutral-200/90 bg-white px-3 sm:px-5">
-        {/* Left: Logo + Editable Document Title + Save Status */}
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3 sm:px-5">
+        {/* Left: Logo + Editable Document Title */}
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 overflow-hidden">
-          {/* NoteCraft Logo */}
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-900 text-white shadow-xs">
+          {/* NoteCraft Logo -> Home */}
+          <Link href="/" className="flex shrink-0 items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 shadow-xs">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -221,15 +222,15 @@ export function NoteCraftApp() {
                 <line x1="8" y1="17" x2="13" y2="17" />
               </svg>
             </div>
-            <span className="hidden sm:inline text-[14.5px] font-semibold tracking-tight text-neutral-900">
+            <span className="hidden sm:inline text-[14.5px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
               NoteCraft
             </span>
-          </div>
+          </Link>
 
-          <span className="hidden sm:inline shrink-0 text-neutral-300">/</span>
+          <span className="hidden sm:inline shrink-0 text-neutral-300 dark:text-neutral-700">/</span>
 
           {/* Editable Document Name */}
-          <div className="hidden sm:block min-w-0 flex-1 max-w-[280px] md:max-w-[340px]">
+          <div className="hidden sm:block min-w-0 flex-1 max-w-[260px] md:max-w-[320px]">
             {isEditingTitle ? (
               <input
                 type="text"
@@ -244,16 +245,16 @@ export function NoteCraftApp() {
                   }
                 }}
                 aria-label="Document title"
-                className="w-full rounded-md border border-neutral-300 bg-white px-2 py-1 text-[13.5px] font-medium text-neutral-900 focus:border-neutral-500 focus:outline-none"
+                className="w-full rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2 py-1 text-[13.5px] font-medium text-neutral-900 dark:text-neutral-100 focus:border-neutral-500 focus:outline-none"
               />
             ) : (
               <button
                 type="button"
                 onClick={() => setIsEditingTitle(true)}
                 title="Click to edit document title"
-                className="group flex w-full items-center gap-1.5 rounded-md border border-transparent bg-neutral-50/70 px-2 py-1 text-left text-[13.5px] font-medium text-neutral-800 hover:border-neutral-200 hover:bg-neutral-100/80 transition-colors cursor-pointer"
+                className="group flex w-full items-center gap-1.5 rounded-md border border-transparent bg-neutral-50/70 dark:bg-neutral-900/70 px-2 py-1 text-left text-[13.5px] font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-200 dark:hover:border-neutral-700 hover:bg-neutral-100/80 dark:hover:bg-neutral-800/80 transition-colors cursor-pointer"
               >
-                <span className={`truncate ${!title.trim() ? "text-neutral-400" : ""}`}>
+                <span className={`truncate ${!title.trim() ? "text-neutral-400 dark:text-neutral-500" : ""}`}>
                   {title.trim() || "Untitled Document"}
                 </span>
                 <PencilLine className="h-3 w-3 shrink-0 text-neutral-400 opacity-70 group-hover:opacity-100 transition-opacity" />
@@ -262,11 +263,11 @@ export function NoteCraftApp() {
           </div>
         </div>
 
-        {/* Right: Style Toggle + Section Break Toggle + Mobile Switcher + Settings + Download PDF */}
+        {/* Right: Style Toggle + PDF Color Toggle + Section Break Toggle + Mobile Switcher + Settings + Download PDF */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Compact Style Segmented Toggle (Desktop) */}
           <div
-            className="hidden lg:inline-flex items-center rounded-lg border border-neutral-200 bg-neutral-100/80 p-0.5"
+            className="hidden lg:inline-flex items-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900 p-0.5"
             role="group"
             aria-label="PDF Design Style"
           >
@@ -280,14 +281,50 @@ export function NoteCraftApp() {
                   aria-pressed={active}
                   className={`rounded-md px-2.5 py-1 text-[12px] font-medium capitalize transition-all cursor-pointer ${
                     active
-                      ? "bg-white text-neutral-900 shadow-xs font-semibold"
-                      : "text-neutral-500 hover:text-neutral-900"
+                      ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
+                      : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
                   }`}
                 >
                   {styleId}
                 </button>
               );
             })}
+          </div>
+
+          {/* PDF Page Color Toggle: White / Dark (Desktop) */}
+          <div
+            className="hidden lg:inline-flex items-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900 p-0.5"
+            role="group"
+            aria-label="PDF Page Theme"
+          >
+            <button
+              type="button"
+              onClick={() => updateSettings({ darkPdf: false })}
+              aria-pressed={!settings.darkPdf}
+              title="White PDF pages (default)"
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium transition-all cursor-pointer ${
+                !settings.darkPdf
+                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
+                  : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
+              }`}
+            >
+              <Sun className="h-3 w-3" />
+              <span>White</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => updateSettings({ darkPdf: true })}
+              aria-pressed={settings.darkPdf}
+              title="Dark PDF pages"
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium transition-all cursor-pointer ${
+                settings.darkPdf
+                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
+                  : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
+              }`}
+            >
+              <Moon className="h-3 w-3" />
+              <span>Dark</span>
+            </button>
           </div>
 
           {/* New Section on New Page Toggle (Desktop) */}
@@ -300,8 +337,8 @@ export function NoteCraftApp() {
             title="Start each new section on a new page"
             className={`hidden xl:inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition-all cursor-pointer ${
               settings.sectionPageBreak
-                ? "border-neutral-900 bg-neutral-900 text-white shadow-xs"
-                : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
+                ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 shadow-xs"
+                : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100"
             }`}
           >
             <FilePlus2 className="h-3.5 w-3.5" />
@@ -309,14 +346,14 @@ export function NoteCraftApp() {
           </button>
 
           {/* Responsive Editor/Preview Switcher */}
-          <div className="flex lg:hidden items-center rounded-lg border border-neutral-200 bg-neutral-100/80 p-0.5">
+          <div className="flex lg:hidden items-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900 p-0.5">
             <button
               type="button"
               onClick={() => setMobileTab("editor")}
               className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
                 mobileTab === "editor"
-                  ? "bg-white text-neutral-900 shadow-xs"
-                  : "text-neutral-600"
+                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs"
+                  : "text-neutral-600 dark:text-neutral-400"
               }`}
             >
               <PencilLine className="h-3 w-3" />
@@ -327,8 +364,8 @@ export function NoteCraftApp() {
               onClick={() => setMobileTab("preview")}
               className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
                 mobileTab === "preview"
-                  ? "bg-white text-neutral-900 shadow-xs"
-                  : "text-neutral-600"
+                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs"
+                  : "text-neutral-600 dark:text-neutral-400"
               }`}
             >
               <Eye className="h-3 w-3" />
@@ -336,23 +373,13 @@ export function NoteCraftApp() {
             </button>
           </div>
 
-          <Link
-            href="/how-to"
-            title="How to use NoteCraft"
-            aria-label="How to use NoteCraft"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-1.5 text-[13px] font-medium text-neutral-700 hover:bg-neutral-50 hover:border-neutral-300 transition-colors"
-          >
-            <HelpCircle className="h-3.5 w-3.5 text-neutral-500" />
-            <span className="hidden xl:inline">How to</span>
-          </Link>
-
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}
             aria-label="Settings"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2.5 sm:px-3 py-1.5 text-[13px] font-medium text-neutral-700 hover:bg-neutral-50 hover:border-neutral-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2.5 sm:px-3 py-1.5 text-[13px] font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700 transition-colors cursor-pointer"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-500" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
             <span className="hidden sm:inline">Settings</span>
           </button>
 
@@ -360,7 +387,7 @@ export function NoteCraftApp() {
             type="button"
             onClick={handleDownloadPdf}
             disabled={isExporting || !markdown.trim()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 sm:px-3.5 py-1.5 text-[12.5px] sm:text-[13px] font-medium text-white shadow-xs hover:bg-neutral-800 disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-3 sm:px-3.5 py-1.5 text-[12.5px] sm:text-[13px] font-medium text-white dark:text-neutral-900 shadow-xs hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 disabled:pointer-events-none transition-colors cursor-pointer"
           >
             {isExporting ? (
               <>
@@ -383,7 +410,7 @@ export function NoteCraftApp() {
       <main className="flex flex-1 min-h-0 overflow-hidden">
         {/* Left Pane: Markdown Editor */}
         <section
-          className={`h-full w-full lg:w-[46%] xl:w-[45%] border-r border-neutral-200/90 flex-col ${
+          className={`h-full w-full lg:w-[46%] xl:w-[45%] border-r border-neutral-200/90 dark:border-neutral-800 flex-col ${
             mobileTab === "editor" ? "flex" : "hidden lg:flex"
           }`}
           aria-label="Markdown Editor Workspace"
@@ -408,30 +435,65 @@ export function NoteCraftApp() {
           aria-label="Document Style and Preview"
         >
           {/* Compact Top Controls for Mobile / Tablet (< xl) */}
-          <div className="flex xl:hidden items-center justify-between gap-2 border-b border-neutral-200/90 bg-white px-3.5 py-2">
-            <div
-              className="inline-flex lg:hidden items-center rounded-lg border border-neutral-200 bg-neutral-100/80 p-0.5"
-              role="group"
-              aria-label="PDF Design Style"
-            >
-              {(["minimal", "aesthetic"] as PdfStyleId[]).map((styleId) => {
-                const active = settings.style === styleId;
-                return (
-                  <button
-                    key={styleId}
-                    type="button"
-                    onClick={() => handleSelectStyle(styleId)}
-                    aria-pressed={active}
-                    className={`rounded-md px-2.5 py-1 text-[12px] font-medium capitalize transition-all cursor-pointer ${
-                      active
-                        ? "bg-white text-neutral-900 shadow-xs font-semibold"
-                        : "text-neutral-500 hover:text-neutral-900"
-                    }`}
-                  >
-                    {styleId}
-                  </button>
-                );
-              })}
+          <div className="flex xl:hidden flex-wrap items-center justify-between gap-2 border-b border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-3.5 py-2">
+            <div className="flex items-center gap-2">
+              <div
+                className="inline-flex lg:hidden items-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900 p-0.5"
+                role="group"
+                aria-label="PDF Design Style"
+              >
+                {(["minimal", "aesthetic"] as PdfStyleId[]).map((styleId) => {
+                  const active = settings.style === styleId;
+                  return (
+                    <button
+                      key={styleId}
+                      type="button"
+                      onClick={() => handleSelectStyle(styleId)}
+                      aria-pressed={active}
+                      className={`rounded-md px-2.5 py-1 text-[12px] font-medium capitalize transition-all cursor-pointer ${
+                        active
+                          ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
+                          : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
+                      }`}
+                    >
+                      {styleId}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                className="inline-flex lg:hidden items-center rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/80 dark:bg-neutral-900 p-0.5"
+                role="group"
+                aria-label="PDF Page Theme"
+              >
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ darkPdf: false })}
+                  aria-pressed={!settings.darkPdf}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium transition-all cursor-pointer ${
+                    !settings.darkPdf
+                      ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
+                      : "text-neutral-500 dark:text-neutral-400"
+                  }`}
+                >
+                  <Sun className="h-3 w-3" />
+                  <span>White</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ darkPdf: true })}
+                  aria-pressed={settings.darkPdf}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium transition-all cursor-pointer ${
+                    settings.darkPdf
+                      ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
+                      : "text-neutral-500 dark:text-neutral-400"
+                  }`}
+                >
+                  <Moon className="h-3 w-3" />
+                  <span>Dark</span>
+                </button>
+              </div>
             </div>
 
             <button
@@ -442,8 +504,8 @@ export function NoteCraftApp() {
               aria-pressed={settings.sectionPageBreak}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-all cursor-pointer ${
                 settings.sectionPageBreak
-                  ? "border-neutral-900 bg-neutral-900 text-white"
-                  : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50"
+                  ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
+                  : "border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
               }`}
             >
               <FilePlus2 className="h-3.5 w-3.5" />

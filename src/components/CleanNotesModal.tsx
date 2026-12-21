@@ -111,26 +111,26 @@ export function CleanNotesModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/35 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/45 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="clean-notes-title"
     >
-      <div className="flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl">
+      <div className="flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF2FC] text-[#475599]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF2FC] dark:bg-[#1E2540] text-[#475599] dark:text-[#A5B4FC]">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
               <h2
                 id="clean-notes-title"
-                className="text-[15px] font-semibold text-neutral-900"
+                className="text-[15px] font-semibold text-neutral-900 dark:text-neutral-100"
               >
                 Clean Notes
               </h2>
-              <p className="text-[12px] text-neutral-500">
+              <p className="text-[12px] text-neutral-500 dark:text-neutral-400">
                 Review changes before applying — your original notes remain recoverable.
               </p>
             </div>
@@ -139,7 +139,7 @@ export function CleanNotesModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer"
+            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -149,30 +149,30 @@ export function CleanNotesModal({
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {!result.changed ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
-              <h3 className="mt-3 text-[14px] font-semibold text-neutral-900">
+              <h3 className="mt-3 text-[14px] font-semibold text-neutral-900 dark:text-neutral-100">
                 Your notes already look clean
               </h3>
-              <p className="mt-1 max-w-md text-[13px] text-neutral-500">
+              <p className="mt-1 max-w-md text-[13px] text-neutral-500 dark:text-neutral-400">
                 No conversational greetings, closing prompts, or outer Markdown wrappers were detected. Nothing was modified.
               </p>
             </div>
           ) : (
             <div className="space-y-4">
               {/* Summary of detected cleanup */}
-              <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5">
-                <div className="text-[11.5px] font-semibold uppercase tracking-wider text-neutral-500">
+              <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/60 p-3.5">
+                <div className="text-[11.5px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                   Detected Cleanup ({result.changes.length})
                 </div>
                 <ul className="mt-2 space-y-1.5">
                   {result.changes.map((c) => (
                     <li key={c.id} className="flex items-start gap-2 text-[12.5px]">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4F5D95]" />
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4F5D95] dark:text-[#818CF8]" />
                       <div>
-                        <span className="font-medium text-neutral-800">{c.label}</span>
-                        <span className="text-neutral-500"> — {c.detail}</span>
+                        <span className="font-medium text-neutral-800 dark:text-neutral-200">{c.label}</span>
+                        <span className="text-neutral-500 dark:text-neutral-400"> — {c.detail}</span>
                       </div>
                     </li>
                   ))}
@@ -181,14 +181,14 @@ export function CleanNotesModal({
 
               {/* View Tabs */}
               <div className="flex items-center justify-between">
-                <div className="inline-flex rounded-lg border border-neutral-200 bg-neutral-100/70 p-0.5">
+                <div className="inline-flex rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900 p-0.5">
                   <button
                     type="button"
                     onClick={() => setTab("diff")}
                     className={`rounded-md px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
                       tab === "diff"
-                        ? "bg-white text-neutral-900 shadow-xs"
-                        : "text-neutral-600 hover:text-neutral-900"
+                        ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs"
+                        : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
                     }`}
                   >
                     Changes Highlighted
@@ -198,14 +198,14 @@ export function CleanNotesModal({
                     onClick={() => setTab("cleaned")}
                     className={`rounded-md px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
                       tab === "cleaned"
-                        ? "bg-white text-neutral-900 shadow-xs"
-                        : "text-neutral-600 hover:text-neutral-900"
+                        ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs"
+                        : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
                     }`}
                   >
                     Cleaned Result
                   </button>
                 </div>
-                <span className="text-[11.5px] text-neutral-500">
+                <span className="text-[11.5px] text-neutral-500 dark:text-neutral-400">
                   {result.removedLines > 0
                     ? `${result.removedLines} line${result.removedLines === 1 ? "" : "s"} trimmed`
                     : "Formatting normalized"}
@@ -214,19 +214,19 @@ export function CleanNotesModal({
 
               {/* Diff or Cleaned Code View */}
               {tab === "diff" ? (
-                <div className="max-h-[340px] overflow-y-auto rounded-xl border border-neutral-200 bg-white font-mono text-[12px] leading-relaxed">
+                <div className="max-h-[340px] overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 font-mono text-[12px] leading-relaxed">
                   {diffLines.map((line, idx) => (
                     <div
                       key={idx}
                       className={`flex gap-3 px-3 py-0.5 whitespace-pre-wrap break-words ${
                         line.type === "removed"
-                          ? "bg-rose-50 text-rose-800 line-through decoration-rose-400/70"
+                          ? "bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 line-through decoration-rose-400/70"
                           : line.type === "added"
-                            ? "bg-emerald-50 text-emerald-900"
-                            : "text-neutral-700"
+                            ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300"
+                            : "text-neutral-700 dark:text-neutral-300"
                       }`}
                     >
-                      <span className="w-3 shrink-0 select-none text-neutral-400">
+                      <span className="w-3 shrink-0 select-none text-neutral-400 dark:text-neutral-500">
                         {line.type === "removed"
                           ? "−"
                           : line.type === "added"
@@ -238,7 +238,7 @@ export function CleanNotesModal({
                   ))}
                 </div>
               ) : (
-                <pre className="max-h-[340px] overflow-y-auto rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 font-mono text-[12px] leading-relaxed text-neutral-800 whitespace-pre-wrap break-words">
+                <pre className="max-h-[340px] overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900 p-3.5 font-mono text-[12px] leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap break-words">
                   {result.cleaned}
                 </pre>
               )}
@@ -247,12 +247,12 @@ export function CleanNotesModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-neutral-200 bg-neutral-50/60 px-5 py-3.5">
+        <div className="flex items-center justify-end gap-2.5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/70 px-5 py-3.5">
           {!result.changed ? (
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg bg-neutral-900 px-4 py-2 text-[13px] font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2 text-[13px] font-medium text-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
             >
               Done
             </button>
@@ -261,14 +261,14 @@ export function CleanNotesModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-neutral-200 bg-white px-4 py-2 text-[13px] font-medium text-neutral-700 hover:bg-neutral-50 transition-colors cursor-pointer"
+                className="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-4 py-2 text-[13px] font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
               >
                 Keep Original
               </button>
               <button
                 type="button"
                 onClick={() => onApply(result.cleaned)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-[13px] font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2 text-[13px] font-medium text-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
               >
                 <Check className="h-3.5 w-3.5" />
                 <span>Apply Clean Notes</span>

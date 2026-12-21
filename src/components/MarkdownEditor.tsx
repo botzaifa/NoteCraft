@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState } from "@codemirror/state";
 import {
   EditorView,
   keymap,
@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { cleanChatGptNotes } from "@/lib/clean-notes";
 import { getWordAndCharCount } from "@/lib/markdown";
+import { useSiteTheme } from "./ThemeProvider";
 
 export interface MarkdownEditorHandle {
   replaceContentWithHistory: (nextText: string) => void;
@@ -73,6 +74,59 @@ const notecraftHighlightStyle = HighlightStyle.define([
   { tag: tags.comment, color: "#9CA3AF", fontStyle: "italic" },
   { tag: tags.number, color: "#B46028" },
 ]);
+
+const notecraftDarkHighlightStyle = HighlightStyle.define([
+  { tag: tags.heading1, color: "#F4F4F5", fontWeight: "700", fontSize: "1.12em" },
+  { tag: tags.heading2, color: "#E4E4E7", fontWeight: "700", fontSize: "1.05em" },
+  { tag: tags.heading3, color: "#D4D4D8", fontWeight: "600" },
+  { tag: tags.heading4, color: "#A1A1AA", fontWeight: "600" },
+  { tag: tags.strong, fontWeight: "700", color: "#FFFFFF" },
+  { tag: tags.emphasis, fontStyle: "italic", color: "#D4D4D8" },
+  { tag: tags.link, color: "#93C5FD", textDecoration: "underline" },
+  { tag: tags.url, color: "#9CA3AF" },
+  { tag: tags.monospace, color: "#E4E4E7", backgroundColor: "#27272A", borderRadius: "3px" },
+  { tag: tags.quote, color: "#A1A1AA", fontStyle: "italic" },
+  { tag: tags.list, color: "#818CF8", fontWeight: "600" },
+  { tag: tags.processingInstruction, color: "#71717A" },
+  { tag: tags.meta, color: "#71717A" },
+  { tag: tags.keyword, color: "#A5B4FC" },
+  { tag: tags.string, color: "#6EE7B7" },
+  { tag: tags.comment, color: "#71717A", fontStyle: "italic" },
+  { tag: tags.number, color: "#FDBA74" },
+]);
+
+const notecraftDarkEditorTheme = EditorView.theme(
+  {
+    "&": {
+      height: "100%",
+      backgroundColor: "#111216",
+      color: "#E4E4E7",
+      fontSize: "13.5px",
+    },
+    "&.cm-focused": { outline: "none" },
+    ".cm-scroller": {
+      overflow: "auto",
+      fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+      lineHeight: "1.7",
+    },
+    ".cm-content": {
+      padding: "20px 24px 48px",
+      caretColor: "#F4F4F5",
+    },
+    ".cm-line": { padding: "0 2px" },
+    ".cm-cursor, .cm-dropCursor": {
+      borderLeftColor: "#F4F4F5",
+      borderLeftWidth: "1.5px",
+    },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
+      {
+        backgroundColor: "#27304F",
+      },
+    ".cm-activeLine": { backgroundColor: "#181920" },
+    ".cm-placeholder": { color: "#71717A", fontStyle: "normal" },
+  },
+  { dark: true }
+);
 
 const notecraftEditorTheme = EditorView.theme({
   "&": {
@@ -128,8 +182,13 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
     const viewRef = useRef<EditorView | null>(null);
+    const themeCompartmentRef = useRef(new Compartment());
+    const highlightCompartmentRef = useRef(new Compartment());
     const onChangeRef = useRef(onChange);
     onChangeRef.current = onChange;
+
+    const { theme } = useSiteTheme();
+    const isDarkSite = theme === "dark";
 
     const [canUndo, setCanUndo] = useState(false);
     const [canRedo, setCanRedo] = useState(false);
@@ -164,8 +223,14 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
             indentWithTab,
           ]),
           markdownLang({ codeLanguages: languages }),
-          syntaxHighlighting(notecraftHighlightStyle),
-          notecraftEditorTheme,
+          highlightCompartmentRef.current.of(
+            syntaxHighlighting(
+              isDarkSite ? notecraftDarkHighlightStyle : notecraftHighlightStyle
+            )
+          ),
+          themeCompartmentRef.current.of(
+            isDarkSite ? notecraftDarkEditorTheme : notecraftEditorTheme
+          ),
           EditorView.lineWrapping,
           cmPlaceholder(""),
           EditorView.updateListener.of((update) => {
@@ -202,6 +267,24 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
       };
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // Reconfigure CodeMirror theme dynamically when website dark mode changes
+    useEffect(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      view.dispatch({
+        effects: [
+          themeCompartmentRef.current.reconfigure(
+            isDarkSite ? notecraftDarkEditorTheme : notecraftEditorTheme
+          ),
+          highlightCompartmentRef.current.reconfigure(
+            syntaxHighlighting(
+              isDarkSite ? notecraftDarkHighlightStyle : notecraftHighlightStyle
+            )
+          ),
+        ],
+      });
+    }, [isDarkSite]);
 
     // Sync external value changes (e.g., initial localStorage hydration)
     useEffect(() => {
@@ -284,16 +367,16 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
     const stats = getWordAndCharCount(value);
 
     return (
-      <div className="flex h-full flex-col bg-white">
+      <div className="flex h-full flex-col bg-white dark:bg-[#111216]">
         {/* Editor Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200/80 bg-neutral-50/60 px-3.5 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/70 px-3.5 py-2">
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={handleUndo}
               disabled={!canUndo}
               title="Undo (Ctrl+Z)"
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-neutral-600 transition-colors hover:bg-neutral-200/60 hover:text-neutral-900 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-neutral-600 dark:text-neutral-400 transition-colors hover:bg-neutral-200/60 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
             >
               <Undo2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Undo</span>
@@ -303,13 +386,13 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
               onClick={handleRedo}
               disabled={!canRedo}
               title="Redo (Ctrl+Shift+Z)"
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-neutral-600 transition-colors hover:bg-neutral-200/60 hover:text-neutral-900 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-neutral-600 dark:text-neutral-400 transition-colors hover:bg-neutral-200/60 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
             >
               <Redo2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Redo</span>
             </button>
 
-            <div className="mx-1.5 h-4 w-px bg-neutral-200" />
+            <div className="mx-1.5 h-4 w-px bg-neutral-200 dark:bg-neutral-800" />
 
             <button
               type="button"
@@ -318,11 +401,11 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
                 onOpenCleanNotes();
               }}
               disabled={!value.trim()}
-              title="Clean pasted ChatGPT greetings, sign-offs, and outer fences"
+              title="Clean pasted AI greetings, sign-offs, and outer fences"
               className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer ${
                 cleanPromptReady
-                  ? "border-[#D4DCF3] bg-[#F3F6FD] text-[#3D4B8C] font-semibold hover:bg-[#E8EEFB]"
-                  : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900"
+                  ? "border-[#D4DCF3] bg-[#F3F6FD] text-[#3D4B8C] dark:border-[#394575] dark:bg-[#1C233D] dark:text-[#A5B4FC] font-semibold hover:bg-[#E8EEFB] dark:hover:bg-[#242D4D]"
+                  : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -335,7 +418,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
               <button
                 type="button"
                 onClick={onLoadSample}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-neutral-600 transition-colors hover:bg-neutral-200/60 hover:text-neutral-900 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-neutral-600 dark:text-neutral-300 transition-colors hover:bg-neutral-200/60 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-neutral-100 cursor-pointer"
               >
                 <FileText className="h-3.5 w-3.5" />
                 <span>Load Sample</span>
@@ -346,7 +429,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
               onClick={onClearAll}
               disabled={!value}
               title="Clear all content"
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-neutral-500 transition-colors hover:bg-rose-50 hover:text-rose-700 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-neutral-500 dark:text-neutral-400 transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
             >
               <Eraser className="h-3.5 w-3.5" />
               <span>Clear</span>
@@ -356,16 +439,16 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
 
         {/* Paste-triggered Clean Notes Prompt */}
         {cleanPromptReady ? (
-          <div className="flex items-center justify-between gap-2 border-b border-[#DCE3F5] bg-[#F4F7FD] px-4 py-1.5 text-[12px] text-[#344075]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#DCE3F5] dark:border-[#2C3554] bg-[#F4F7FD] dark:bg-[#171D30] px-4 py-1.5 text-[12px] text-[#344075] dark:text-[#C7D2FE]">
             <p className="leading-snug">
-              ChatGPT intro/outro or formatting wrapper detected.{" "}
+              AI intro/outro or formatting wrapper detected.{" "}
               <button
                 type="button"
                 onClick={() => {
                   setCleanPromptReady(false);
                   onOpenCleanNotes();
                 }}
-                className="font-semibold underline underline-offset-2 hover:text-[#1F2957] cursor-pointer"
+                className="font-semibold underline underline-offset-2 hover:text-[#1F2957] dark:hover:text-white cursor-pointer"
               >
                 Clean Notes
               </button>{" "}
@@ -375,21 +458,21 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
               type="button"
               onClick={() => setCleanPromptReady(false)}
               aria-label="Dismiss clean notes prompt"
-              className="rounded p-0.5 text-[#6673A8] hover:bg-[#E5ECFA] hover:text-[#2E396B] cursor-pointer"
+              className="rounded p-0.5 text-[#6673A8] dark:text-[#94A3D8] hover:bg-[#E5ECFA] dark:hover:bg-[#232B47] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
         ) : showPasteHint ? (
-          <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 bg-[#FAFBFD] px-4 py-1.5 text-[12px] text-neutral-600">
+          <div className="flex items-center justify-between gap-2 border-b border-neutral-200/70 dark:border-neutral-800/80 bg-[#FAFBFD] dark:bg-neutral-900/40 px-4 py-1.5 text-[12px] text-neutral-600 dark:text-neutral-400">
             <p className="leading-snug">
-              <span className="font-medium text-neutral-800">Tip:</span> Paste Markdown or ChatGPT responses directly below.
+              <span className="font-medium text-neutral-800 dark:text-neutral-200">Tip:</span> Paste Markdown, ChatGPT, or other AI responses directly below.
             </p>
             <button
               type="button"
               onClick={dismissHint}
               aria-label="Dismiss tip"
-              className="rounded p-0.5 text-neutral-400 hover:bg-neutral-200/60 hover:text-neutral-700 cursor-pointer"
+              className="rounded p-0.5 text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -397,10 +480,10 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
         ) : null}
 
         {/* Notion-style Document Title Field */}
-        <div className="border-b border-neutral-100 bg-white px-6 pt-4 pb-3">
+        <div className="border-b border-neutral-100 dark:border-neutral-800/90 bg-white dark:bg-[#111216] px-6 pt-4 pb-3">
           <label
             htmlFor="editor-doc-title"
-            className="block text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 mb-1"
+            className="block text-[10.5px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-1"
           >
             Document Title
           </label>
@@ -410,7 +493,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
             value={title}
             onChange={(e) => onTitleChange(e.target.value)}
             placeholder="Add a document title (optional)..."
-            className="w-full bg-transparent text-[18px] font-semibold tracking-tight text-neutral-900 placeholder:text-neutral-300 focus:outline-none"
+            className="w-full bg-transparent text-[18px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-300 dark:placeholder:text-neutral-600 focus:outline-none"
           />
         </div>
 
@@ -427,15 +510,15 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
               onClick={() => viewRef.current?.focus()}
               className="absolute inset-0 flex cursor-text flex-col items-center justify-center px-6 text-center"
             >
-              <div className="max-w-sm rounded-2xl border border-dashed border-neutral-200 bg-neutral-50/60 px-6 py-7">
-                <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-600 shadow-2xs">
+              <div className="max-w-sm rounded-2xl border border-dashed border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/50 px-6 py-7">
+                <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 shadow-2xs">
                   <ClipboardPaste className="h-4.5 w-4.5" />
                 </div>
-                <h3 className="text-[14px] font-semibold text-neutral-800">
+                <h3 className="text-[14px] font-semibold text-neutral-800 dark:text-neutral-100">
                   Paste your study notes here
                 </h3>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-neutral-500">
-                  Copy any response from ChatGPT or write Markdown directly. Supports tables, code blocks, and LaTeX math.
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                  Copy any response from ChatGPT or other AI tools, or write Markdown directly. Supports tables, code blocks, and LaTeX math.
                 </p>
                 <div
                   className="mt-4 flex flex-wrap items-center justify-center gap-2"
@@ -444,7 +527,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
                   <button
                     type="button"
                     onClick={handlePasteFromClipboard}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-[12px] font-medium text-white shadow-xs hover:bg-neutral-800 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-3 py-1.5 text-[12px] font-medium text-white dark:text-neutral-900 shadow-xs hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
                   >
                     <ClipboardPaste className="h-3.5 w-3.5" />
                     <span>Paste from Clipboard</span>
@@ -452,14 +535,14 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
                   <button
                     type="button"
                     onClick={onLoadSample}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-[12px] font-medium text-neutral-700 hover:bg-neutral-50 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-[12px] font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                   >
-                    <FileText className="h-3.5 w-3.5 text-neutral-500" />
+                    <FileText className="h-3.5 w-3.5 text-neutral-500 dark:text-neutral-400" />
                     <span>Try Sample</span>
                   </button>
                 </div>
-                <p className="mt-3 text-[11px] text-neutral-400">
-                  Or click anywhere here and press <kbd className="rounded border border-neutral-200 bg-white px-1 py-0.5 font-mono text-[10px]">Ctrl+V</kbd> / <kbd className="rounded border border-neutral-200 bg-white px-1 py-0.5 font-mono text-[10px]">⌘V</kbd>
+                <p className="mt-3 text-[11px] text-neutral-400 dark:text-neutral-500">
+                  Or click anywhere here and press <kbd className="rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-1 py-0.5 font-mono text-[10px]">Ctrl+V</kbd> / <kbd className="rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 px-1 py-0.5 font-mono text-[10px]">⌘V</kbd>
                 </p>
               </div>
             </div>
@@ -467,21 +550,21 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
         </div>
 
         {/* Word & Character Count Footer */}
-        <div className="flex items-center justify-between border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-1.5 text-[11.5px] text-neutral-500">
+        <div className="flex items-center justify-between border-t border-neutral-200/80 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/60 px-4 py-1.5 text-[11.5px] text-neutral-500 dark:text-neutral-400">
           <div className="flex items-center gap-3 tabular-nums">
             <span>
-              <strong className="font-medium text-neutral-700">{stats.words.toLocaleString()}</strong> words
+              <strong className="font-medium text-neutral-700 dark:text-neutral-200">{stats.words.toLocaleString()}</strong> words
             </span>
-            <span className="text-neutral-300">•</span>
+            <span className="text-neutral-300 dark:text-neutral-700">•</span>
             <span>
-              <strong className="font-medium text-neutral-700">{stats.characters.toLocaleString()}</strong> chars
+              <strong className="font-medium text-neutral-700 dark:text-neutral-200">{stats.characters.toLocaleString()}</strong> chars
             </span>
-            <span className="hidden sm:inline text-neutral-300">•</span>
+            <span className="hidden sm:inline text-neutral-300 dark:text-neutral-700">•</span>
             <span className="hidden sm:inline">
               ~{stats.readingMinutes} min read
             </span>
           </div>
-          <span className="text-[11px] text-neutral-400">
+          <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
             Markdown + LaTeX
           </span>
         </div>

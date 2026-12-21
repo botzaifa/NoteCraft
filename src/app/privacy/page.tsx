@@ -1,81 +1,60 @@
 import type { Metadata } from "next";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { Footer } from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — NoteCraft",
-  description: "How NoteCraft handles your notes, local browser storage, and PDF exports.",
+  description:
+    "How NoteCraft handles your notes, local browser storage, and PDF exports.",
 };
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-neutral-900">
-      <header className="border-b border-neutral-200/90 bg-white">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-5">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-neutral-900 text-white">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-4 w-4"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="8" y1="13" x2="16" y2="13" />
-                <line x1="8" y1="17" x2="13" y2="17" />
-              </svg>
-            </div>
-            <span className="text-[14.5px] font-semibold tracking-tight">NoteCraft</span>
-          </div>
-          <span className="text-[12px] text-neutral-500">Privacy Policy</span>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-[#FAFAFA] dark:bg-[#0B0B0E] text-neutral-900 dark:text-neutral-100">
+      <SiteHeader />
 
-      <main className="mx-auto max-w-3xl px-5 py-12">
-        <article className="rounded-2xl border border-neutral-200/90 bg-white p-8 sm:p-10 shadow-2xs">
-          <p className="text-[12px] font-semibold uppercase tracking-wider text-neutral-400">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
+        <article className="rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-8 sm:p-10 shadow-2xs">
+          <p className="text-[12px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
             Privacy
           </p>
-          <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-neutral-900">
+          <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
             Privacy Policy
           </h1>
-          <p className="mt-2 text-[13px] text-neutral-500">
+          <p className="mt-2 text-[13px] text-neutral-500 dark:text-neutral-400">
             Last updated: December 21, 2026
           </p>
 
-          <div className="mt-8 space-y-6 text-[14.5px] leading-relaxed text-neutral-700">
+          <div className="mt-8 space-y-6 text-[14.5px] leading-relaxed text-neutral-700 dark:text-neutral-300">
             <section>
-              <h2 className="text-[16px] font-semibold text-neutral-900">
+              <h2 className="text-[16px] font-semibold text-neutral-900 dark:text-neutral-100">
                 1. Overview
               </h2>
               <p className="mt-2">
-                NoteCraft is designed to work without user accounts, sign-ups, or advertising trackers. Your study notes belong to you.
+                NoteCraft is created by Huzaifa Khan (botzaifa) and is designed to work without user accounts, sign-ups, or advertising trackers. Your study notes belong to you.
               </p>
             </section>
 
             <section>
-              <h2 className="text-[16px] font-semibold text-neutral-900">
+              <h2 className="text-[16px] font-semibold text-neutral-900 dark:text-neutral-100">
                 2. Data Stored in Your Browser
               </h2>
               <p className="mt-2">
-                While you edit notes or adjust layout preferences (such as paper size, font settings, and selected style), NoteCraft saves your document state directly inside your browser&rsquo;s <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-[13px]">localStorage</code>. This data stays on your device and is not synced to any database.
+                While you edit notes or adjust layout preferences (such as paper size, font settings, theme, and selected style), NoteCraft saves your state directly inside your browser&rsquo;s <code className="rounded bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 text-[13px]">localStorage</code>. This data stays on your device and is not synced to any database.
               </p>
             </section>
 
             <section>
-              <h2 className="text-[16px] font-semibold text-neutral-900">
-                3. PDF Generation Processing
+              <h2 className="text-[16px] font-semibold text-neutral-900 dark:text-neutral-100">
+                3. PDF Generation &amp; Contact Messages
               </h2>
               <p className="mt-2">
-                When you click <strong>Download PDF</strong>, your document title, Markdown content, and formatting settings are sent to NoteCraft&rsquo;s PDF rendering endpoint solely to render your PDF file in memory and stream it back to your browser. NoteCraft does not permanently store, archive, index, or sell the contents of your exported documents.
+                When you click <strong>Download PDF</strong>, your document title, Markdown content, and formatting settings are sent to NoteCraft&rsquo;s PDF rendering endpoint solely to render your PDF file in memory and stream it back to your browser. If you submit the Contact form, your name, email, topic, and message are sent solely to deliver your inquiry to the developer.
               </p>
             </section>
 
             <section>
-              <h2 className="text-[16px] font-semibold text-neutral-900">
+              <h2 className="text-[16px] font-semibold text-neutral-900 dark:text-neutral-100">
                 4. External Images &amp; Links
               </h2>
               <p className="mt-2">
@@ -84,7 +63,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="text-[16px] font-semibold text-neutral-900">
+              <h2 className="text-[16px] font-semibold text-neutral-900 dark:text-neutral-100">
                 5. Cookies &amp; Analytics
               </h2>
               <p className="mt-2">
@@ -93,7 +72,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="text-[16px] font-semibold text-neutral-900">
+              <h2 className="text-[16px] font-semibold text-neutral-900 dark:text-neutral-100">
                 6. Managing Your Data
               </h2>
               <p className="mt-2">
@@ -103,6 +82,8 @@ export default function PrivacyPage() {
           </div>
         </article>
       </main>
+
+      <Footer />
     </div>
   );
 }

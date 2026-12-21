@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { NextRequest, NextResponse } from "next/server";
 import puppeteer from "puppeteer-core";
 import { compileMarkdown } from "@/lib/markdown";
-import { buildDocumentCss, buildDocumentHeaderHtml } from "@/lib/document-styles";
+import { buildDocumentCss, buildDocumentHeaderHtml, getPdfPageBackground } from "@/lib/document-styles";
 import { getInlinedPdfAssetCss } from "@/lib/pdf-assets";
 import { DEFAULT_SETTINGS, DocumentSettings, getMarginMm, getPaperDimensions } from "@/types/document";
 
@@ -67,6 +67,7 @@ export async function POST(req: NextRequest) {
     const headerHtml = buildDocumentHeaderHtml(title, settings, compiled.headings);
     const docCss = buildDocumentCss(settings, { mode: "pdf", title });
     const assetCss = getInlinedPdfAssetCss();
+    const pageBg = getPdfPageBackground(settings);
 
     const fullHtml = `<!DOCTYPE html>
 <html lang="en">
@@ -79,7 +80,7 @@ export async function POST(req: NextRequest) {
     html, body {
       margin: 0;
       padding: 0;
-      background: #ffffff;
+      background: ${pageBg};
     }
   </style>
 </head>
@@ -137,19 +138,113 @@ export async function POST(req: NextRequest) {
           ]);
         }
 
-        if (!sectionPageBreak) return;
-
         const doc = document.querySelector(".nc-doc");
         if (!doc) return;
 
-        // If TOC is tall enough to spill onto page 2, force the first section heading onto page 3
+        // Explicitly split a tall TOC across pages so every continued page has
+        // crisp top padding and a "Contents (Continued)" header instead of pressing
+        // directly against the running header rule.
         const titleEl = doc.querySelector(".nc-doc-title-block") as HTMLElement | null;
         const tocEl = doc.querySelector(".nc-toc") as HTMLElement | null;
+        let tocSpilled = false;
+
         if (tocEl) {
-          const titleH = titleEl ? titleEl.getBoundingClientRect().height + 20 : 0;
-          const tocH = tocEl.getBoundingClientRect().height;
-          if (titleH + tocH > printableH * 0.92) {
-            let sibling = tocEl.nextElementSibling;
+          const titleStyle = titleEl ? window.getComputedStyle(titleEl) : null;
+          const titleH = titleEl
+            ? titleEl.getBoundingClientRect().height +
+              (parseFloat(titleStyle?.marginBottom || "0") || 0)
+            : 0;
+          const tocStyle = window.getComputedStyle(tocEl);
+          const tocMarginB = parseFloat(tocStyle.marginBottom || "0") || 0;
+          const tocPadV =
+            (parseFloat(tocStyle.paddingTop || "0") || 0) +
+            (parseFloat(tocStyle.paddingBottom || "0") || 0) +
+            (parseFloat(tocStyle.borderTopWidth || "0") || 0) +
+            (parseFloat(tocStyle.borderBottomWidth || "0") || 0);
+          const tocTitleEl = tocEl.querySelector(".nc-toc-title") as HTMLElement | null;
+          const tocTitleH = tocTitleEl
+            ? tocTitleEl.getBoundingClientRect().height +
+              (parseFloat(window.getComputedStyle(tocTitleEl).marginBottom || "0") || 0)
+            : 24;
+          const tocListEl = tocEl.querySelector(".nc-toc-list") as HTMLElement | null;
+          const itemEls = tocListEl
+            ? (Array.from(tocListEl.children) as HTMLElement[])
+            : [];
+
+          if (itemEls.length > 0 && titleH + tocEl.getBoundingClientRect().height + tocMarginB > printableH - 12) {
+            const itemHeights = itemEls.map((li) => {
+              const s = window.getComputedStyle(li);
+              return (
+                li.getBoundingClientRect().height +
+                Math.max(parseFloat(s.marginTop || "0") || 0, parseFloat(s.marginBottom || "0") || 0, 2.5)
+              );
+            });
+
+            const partNodes: HTMLElement[] = [];
+            let idx = 0;
+            let partIndex = 0;
+
+            while (idx < itemEls.length) {
+              const avail = partIndex === 0 ? printableH - titleH - 24 : printableH - 36;
+              const headerCost = tocPadV + tocTitleH + (partIndex > 0 ? 18 : 0);
+              let acc = headerCost;
+              const nav = document.createElement("nav");
+              nav.className =
+                partIndex === 0 ? "nc-toc" : "nc-toc nc-toc-continued";
+              nav.setAttribute("aria-label", "Table of Contents");
+              if (partIndex > 0) {
+                nav.style.breakBefore = "page";
+                nav.style.pageBreakBefore = "always";
+                nav.style.marginTop = "0";
+                nav.style.paddingTop = "14pt";
+              }
+
+              const tDiv = document.createElement("div");
+              tDiv.className = "nc-toc-title";
+              tDiv.textContent =
+                partIndex === 0 ? "Contents" : "Contents (Continued)";
+              nav.appendChild(tDiv);
+
+              const ul = document.createElement("ul");
+              ul.className = "nc-toc-list";
+
+              let added = 0;
+              while (idx < itemEls.length) {
+                const h = itemHeights[idx];
+                if (added > 0 && acc + h > avail) break;
+                ul.appendChild(itemEls[idx].cloneNode(true));
+                acc += h;
+                idx++;
+                added++;
+              }
+
+              nav.appendChild(ul);
+              partNodes.push(nav);
+              partIndex++;
+            }
+
+            if (partNodes.length > 1) {
+              tocSpilled = true;
+              const insertAnchor = tocEl.nextSibling;
+              const parent = tocEl.parentNode;
+              if (parent) {
+                parent.removeChild(tocEl);
+                for (const pNode of partNodes) {
+                  parent.insertBefore(pNode, insertAnchor);
+                }
+              }
+            }
+          }
+        }
+
+        if (!sectionPageBreak) return;
+
+        // If TOC spilled onto page 2+, force the first section heading onto page 3+
+        if (tocSpilled) {
+          const allTocs = doc.querySelectorAll(".nc-toc");
+          const lastToc = allTocs[allTocs.length - 1];
+          if (lastToc) {
+            let sibling = lastToc.nextElementSibling;
             while (sibling) {
               if (/^H[12]$/.test(sibling.tagName)) {
                 sibling.classList.add("nc-section-break");

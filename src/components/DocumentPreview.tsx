@@ -11,6 +11,7 @@ import { compileMarkdown } from "@/lib/markdown";
 import {
   buildDocumentCss,
   buildDocumentHeaderHtml,
+  getPdfPageBackground,
   resolveFontFamilies,
 } from "@/lib/document-styles";
 
@@ -314,7 +315,7 @@ function paginateMeasuredContainer(
 
         const headingHtml = isFirstTocPart
           ? (chunk.tocTitleHtml ?? `<div class="nc-toc-title">Contents</div>`)
-          : `<div class="nc-toc-title">Contents (continued)</div>`;
+          : `<div class="nc-toc-title">Contents (Continued)</div>`;
 
         const navHtml = `<nav class="nc-toc${isFirstTocPart ? "" : " nc-toc-continued"}" aria-label="Table of Contents">${headingHtml}<ul class="nc-toc-list">${partItems.join("")}</ul></nav>`;
 
@@ -483,18 +484,34 @@ export function DocumentPreview({
   const activeZoom = zoomMode === "fit" ? fitZoom : zoomMode;
   const totalPages = Math.max(1, pages.length);
   const isAesthetic = settings.style === "aesthetic";
+  const isDarkPdf = Boolean(settings.darkPdf);
+  const paperBg = getPdfPageBackground(settings);
+  const headerBorderColor = isDarkPdf
+    ? isAesthetic
+      ? "border-[#252C3F] text-[#94A0B8]"
+      : "border-[#2A2A32] text-[#9CA3AF]"
+    : isAesthetic
+      ? "border-[#E3E8F2] text-[#6B7488]"
+      : "border-[#DCDCDC] text-[#5C5C5C]";
+  const footerBorderColor = isDarkPdf
+    ? isAesthetic
+      ? "border-t border-[#252C3F]"
+      : "border-t border-[#2A2A32]"
+    : isAesthetic
+      ? "border-t border-[#E3E8F2]"
+      : "border-t border-[#DCDCDC]";
 
   return (
-    <div className="flex h-full flex-col bg-[#F3F4F6]/80">
+    <div className="flex h-full flex-col bg-[#F3F4F6]/80 dark:bg-[#0B0C0F]">
       <style dangerouslySetInnerHTML={{ __html: docCss }} />
 
       {/* Preview Sub-toolbar */}
-      <div className="flex items-center justify-between border-b border-neutral-200/80 bg-white/80 px-4 py-1.5 backdrop-blur-sm">
-        <div className="flex items-center gap-2 text-[12px] text-neutral-500">
-          <span className="font-medium text-neutral-700">
+      <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-neutral-800 bg-white/80 dark:bg-neutral-900/70 px-4 py-1.5 backdrop-blur-sm">
+        <div className="flex items-center gap-2 text-[12px] text-neutral-500 dark:text-neutral-400">
+          <span className="font-medium text-neutral-700 dark:text-neutral-200">
             {paper.label} {settings.orientation === "portrait" ? "Portrait" : "Landscape"}
           </span>
-          <span className="text-neutral-300">•</span>
+          <span className="text-neutral-300 dark:text-neutral-700">•</span>
           <span>
             {isEmpty ? "Empty" : `${totalPages} ${totalPages === 1 ? "page" : "pages"}`}
           </span>
@@ -507,7 +524,7 @@ export function DocumentPreview({
               setZoomMode(Math.max(0.4, Number((activeZoom - 0.1).toFixed(2))))
             }
             title="Zoom out"
-            className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 transition-colors cursor-pointer"
+            className="rounded-md p-1 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors cursor-pointer"
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
@@ -517,8 +534,8 @@ export function DocumentPreview({
             title="Fit to pane"
             className={`rounded-md px-2 py-0.5 text-[11.5px] font-medium transition-colors cursor-pointer ${
               zoomMode === "fit"
-                ? "bg-neutral-900 text-white"
-                : "text-neutral-600 hover:bg-neutral-100"
+                ? "bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900"
+                : "text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
             }`}
           >
             {zoomMode === "fit" ? `Fit (${Math.round(activeZoom * 100)}%)` : `${Math.round(activeZoom * 100)}%`}
@@ -529,7 +546,7 @@ export function DocumentPreview({
               setZoomMode(Math.min(1.25, Number((activeZoom + 0.1).toFixed(2))))
             }
             title="Zoom in"
-            className="rounded-md p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 transition-colors cursor-pointer"
+            className="rounded-md p-1 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors cursor-pointer"
           >
             <ZoomIn className="h-3.5 w-3.5" />
           </button>
@@ -538,7 +555,7 @@ export function DocumentPreview({
               type="button"
               onClick={() => setZoomMode(1)}
               title="Actual size (100%)"
-              className="ml-0.5 rounded-md p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 transition-colors cursor-pointer"
+              className="ml-0.5 rounded-md p-1 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors cursor-pointer"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -585,8 +602,9 @@ export function DocumentPreview({
                   paddingRight: `${sideMarginPx}px`,
                   paddingTop: `${topBottomPx}px`,
                   paddingBottom: `${topBottomPx}px`,
+                  backgroundColor: paperBg,
                 }}
-                className="relative flex flex-col bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)] rounded-[2px] overflow-hidden"
+                className="relative flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.08)] rounded-[2px] overflow-hidden"
               >
                 {settings.showHeaderFooter && (
                   <div
@@ -596,11 +614,7 @@ export function DocumentPreview({
                       right: `${sideMarginPx}px`,
                       fontFamily: fonts.body,
                     }}
-                    className={`absolute top-3 flex items-end justify-between pb-1.5 text-[10px] border-b ${
-                      isAesthetic
-                        ? "border-[#E3E8F2] text-[#9AA3B5]"
-                        : "border-[#E5E5E5] text-[#9CA3AF]"
-                    }`}
+                    className={`absolute top-3 flex items-end justify-between pb-1.5 text-[10px] border-b opacity-65 ${headerBorderColor}`}
                   >
                     <span className="truncate max-w-[70%] font-medium">
                       {title.trim() || "Untitled Document"}
@@ -616,32 +630,62 @@ export function DocumentPreview({
                     <div className="mb-8 max-w-md">
                       <div
                         style={{ fontFamily: fonts.heading }}
-                        className="text-[28px] font-bold tracking-tight text-neutral-800"
+                        className={`text-[28px] font-bold tracking-tight ${
+                          isDarkPdf ? "text-neutral-100" : "text-neutral-800"
+                        }`}
                       >
                         {title.trim()}
                       </div>
                       <div
                         className={`mx-auto mt-3 h-[3px] w-12 rounded-full ${
-                          isAesthetic ? "bg-[#6C7AE0]/60" : "bg-neutral-300"
+                          isAesthetic
+                            ? "bg-[#6C7AE0]/60"
+                            : isDarkPdf
+                              ? "bg-neutral-600"
+                              : "bg-neutral-300"
                         }`}
                       />
                     </div>
                   ) : null}
 
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-neutral-200/90 bg-neutral-50 text-neutral-400">
+                  <div
+                    className={`flex h-14 w-14 items-center justify-center rounded-2xl border ${
+                      isDarkPdf
+                        ? "border-neutral-800 bg-neutral-900 text-neutral-500"
+                        : "border-neutral-200/90 bg-neutral-50 text-neutral-400"
+                    }`}
+                  >
                     <FileText className="h-6 w-6" />
                   </div>
-                  <h3 className="mt-4 text-[17px] font-semibold text-neutral-700">
+                  <h3
+                    className={`mt-4 text-[17px] font-semibold ${
+                      isDarkPdf ? "text-neutral-200" : "text-neutral-700"
+                    }`}
+                  >
                     Your formatted PDF preview will appear here
                   </h3>
-                  <p className="mt-2 max-w-sm text-[13.5px] leading-relaxed text-neutral-400">
-                    Paste your Markdown or ChatGPT notes on the left to see live {paper.label} pages, clean typography, tables, and equations.
+                  <p
+                    className={`mt-2 max-w-sm text-[13.5px] leading-relaxed ${
+                      isDarkPdf ? "text-neutral-400" : "text-neutral-400"
+                    }`}
+                  >
+                    Paste your Markdown, ChatGPT, or other AI notes on the left to see live {paper.label} pages, clean typography, tables, and equations.
                   </p>
-                  <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-neutral-200/80 bg-neutral-50 px-3.5 py-1 text-[11.5px] text-neutral-500">
-                    <span className="capitalize font-medium text-neutral-700">
+                  <div
+                    className={`mt-6 inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11.5px] ${
+                      isDarkPdf
+                        ? "border-neutral-800 bg-neutral-900 text-neutral-400"
+                        : "border-neutral-200/80 bg-neutral-50 text-neutral-500"
+                    }`}
+                  >
+                    <span
+                      className={`capitalize font-medium ${
+                        isDarkPdf ? "text-neutral-200" : "text-neutral-700"
+                      }`}
+                    >
                       {settings.style}
                     </span>
-                    <span className="text-neutral-300">•</span>
+                    <span className={isDarkPdf ? "text-neutral-700" : "text-neutral-300"}>•</span>
                     <span>
                       {paper.label} {settings.orientation}
                     </span>
@@ -679,8 +723,9 @@ export function DocumentPreview({
                       paddingRight: `${sideMarginPx}px`,
                       paddingTop: `${topBottomPx}px`,
                       paddingBottom: `${topBottomPx}px`,
+                      backgroundColor: paperBg,
                     }}
-                    className="relative flex flex-col bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)] rounded-[2px] overflow-hidden"
+                    className="relative flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.08)] rounded-[2px] overflow-hidden"
                   >
                     {/* Running Header inside Top Margin */}
                     {settings.showHeaderFooter && (
@@ -691,18 +736,20 @@ export function DocumentPreview({
                           right: `${sideMarginPx}px`,
                           fontFamily: fonts.body,
                         }}
-                        className={`absolute top-3 flex items-end justify-between pb-1.5 text-[10px] border-b ${
-                          isAesthetic
-                            ? "border-[#E3E8F2] text-[#6B7488]"
-                            : "border-[#DCDCDC] text-[#5C5C5C]"
-                        }`}
+                        className={`absolute top-3 flex items-end justify-between pb-1.5 text-[10px] border-b ${headerBorderColor}`}
                       >
                         <span className="truncate max-w-[70%] font-medium">
                           {title.trim() || "NoteCraft Notes"}
                         </span>
                         <span
                           className={`text-[9.5px] tracking-wider font-semibold ${
-                            isAesthetic ? "text-[#6C7AE0]" : "text-[#5C5C5C]"
+                            isAesthetic
+                              ? isDarkPdf
+                                ? "text-[#8B9AEF]"
+                                : "text-[#6C7AE0]"
+                              : isDarkPdf
+                                ? "text-[#9CA3AF]"
+                                : "text-[#5C5C5C]"
                           }`}
                         >
                           NoteCraft
@@ -728,15 +775,17 @@ export function DocumentPreview({
                           fontFamily: fonts.body,
                         }}
                         className={`absolute bottom-3 flex items-start pt-1.5 text-[10px] ${
-                          settings.showHeaderFooter
-                            ? isAesthetic
-                              ? "border-t border-[#E3E8F2]"
-                              : "border-t border-[#DCDCDC]"
-                            : ""
+                          settings.showHeaderFooter ? footerBorderColor : ""
                         } ${
-                          isAesthetic
-                            ? "justify-end text-[#6B7488]"
-                            : "justify-center text-[#5C5C5C]"
+                          isAesthetic ? "justify-end" : "justify-center"
+                        } ${
+                          isDarkPdf
+                            ? isAesthetic
+                              ? "text-[#94A0B8]"
+                              : "text-[#9CA3AF]"
+                            : isAesthetic
+                              ? "text-[#6B7488]"
+                              : "text-[#5C5C5C]"
                         }`}
                       >
                         {settings.showPageNumbers && (

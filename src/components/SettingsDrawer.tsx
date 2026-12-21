@@ -34,10 +34,10 @@ function SegmentedGroup<T extends string>({
 }) {
   return (
     <div>
-      <label className="block text-[12px] font-medium text-neutral-700 mb-1.5">
+      <label className="block text-[12px] font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
         {label}
       </label>
-      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-neutral-100/90 p-1">
+      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-neutral-100/90 dark:bg-neutral-800/80 p-1">
         {options.map((opt) => {
           const active = value === opt.value;
           return (
@@ -47,13 +47,13 @@ function SegmentedGroup<T extends string>({
               onClick={() => onChange(opt.value)}
               className={`rounded-lg px-2 py-1.5 text-center transition-all cursor-pointer ${
                 active
-                  ? "bg-white text-neutral-900 shadow-xs font-semibold"
-                  : "text-neutral-600 hover:text-neutral-900 font-medium"
+                  ? "bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
+                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 font-medium"
               }`}
             >
               <div className="text-[12px]">{opt.label}</div>
               {opt.sub && (
-                <div className="text-[10px] text-neutral-400 font-normal">
+                <div className="text-[10px] text-neutral-400 dark:text-neutral-500 font-normal">
                   {opt.sub}
                 </div>
               )}
@@ -79,8 +79,12 @@ function ToggleRow({
   return (
     <label className="flex items-center justify-between gap-3 py-2 cursor-pointer">
       <div>
-        <div className="text-[13px] font-medium text-neutral-800">{label}</div>
-        <div className="text-[11.5px] text-neutral-500">{description}</div>
+        <div className="text-[13px] font-medium text-neutral-800 dark:text-neutral-200">
+          {label}
+        </div>
+        <div className="text-[11.5px] text-neutral-500 dark:text-neutral-400">
+          {description}
+        </div>
       </div>
       <button
         type="button"
@@ -88,11 +92,11 @@ function ToggleRow({
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-          checked ? "bg-neutral-900" : "bg-neutral-300"
+          checked ? "bg-neutral-900 dark:bg-neutral-100" : "bg-neutral-300 dark:bg-neutral-700"
         }`}
       >
         <span
-          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white dark:bg-neutral-900 shadow-xs transition-transform ${
             checked ? "translate-x-4.5" : "translate-x-1"
           }`}
         />
@@ -115,26 +119,26 @@ export function SettingsDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-neutral-950/25 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex justify-end bg-neutral-950/35 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-drawer-title"
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-sm flex-col border-l border-neutral-200 bg-white shadow-2xl"
+        className="flex h-full w-full max-w-sm flex-col border-l border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 px-5 py-4">
           <div>
             <h2
               id="settings-drawer-title"
-              className="text-[15px] font-semibold text-neutral-900"
+              className="text-[15px] font-semibold text-neutral-900 dark:text-neutral-100"
             >
               Document Settings
             </h2>
-            <p className="text-[12px] text-neutral-500">
+            <p className="text-[12px] text-neutral-500 dark:text-neutral-400">
               Changes apply live to preview and PDF export.
             </p>
           </div>
@@ -142,7 +146,7 @@ export function SettingsDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer"
+            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -152,7 +156,7 @@ export function SettingsDrawer({
         <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
           {/* Paper & Layout */}
           <div className="space-y-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
               Page &amp; Layout
             </div>
 
@@ -168,10 +172,10 @@ export function SettingsDrawer({
             />
 
             <div>
-              <label className="block text-[12px] font-medium text-neutral-700 mb-1.5">
+              <label className="block text-[12px] font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
                 Orientation
               </label>
-              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-neutral-100/90 p-1">
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-neutral-100/90 dark:bg-neutral-800/80 p-1">
                 {(["portrait", "landscape"] as Orientation[]).map((ori) => {
                   const active = settings.orientation === ori;
                   return (
@@ -181,8 +185,8 @@ export function SettingsDrawer({
                       onClick={() => onUpdate({ orientation: ori })}
                       className={`rounded-lg px-3 py-1.5 text-[12px] capitalize transition-all cursor-pointer ${
                         active
-                          ? "bg-white text-neutral-900 shadow-xs font-semibold"
-                          : "text-neutral-600 hover:text-neutral-900 font-medium"
+                          ? "bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold"
+                          : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 font-medium"
                       }`}
                     >
                       {ori}
@@ -204,18 +208,18 @@ export function SettingsDrawer({
             />
           </div>
 
-          <div className="h-px bg-neutral-200/80" />
+          <div className="h-px bg-neutral-200/80 dark:bg-neutral-800" />
 
           {/* Typography */}
           <div className="space-y-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
               Typography
             </div>
 
             <div>
               <label
                 htmlFor="font-family-select"
-                className="block text-[12px] font-medium text-neutral-700 mb-1.5"
+                className="block text-[12px] font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
               >
                 Font Family
               </label>
@@ -225,7 +229,7 @@ export function SettingsDrawer({
                 onChange={(e) =>
                   onUpdate({ fontFamily: e.target.value as FontFamilyOption })
                 }
-                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-[13px] font-medium text-neutral-800 focus:border-neutral-400 focus:outline-none cursor-pointer"
+                className="w-full rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-3 py-2 text-[13px] font-medium text-neutral-800 dark:text-neutral-200 focus:border-neutral-400 focus:outline-none cursor-pointer"
               >
                 <option value="style-default">
                   Style Default (Recommended)
@@ -261,13 +265,19 @@ export function SettingsDrawer({
             />
           </div>
 
-          <div className="h-px bg-neutral-200/80" />
+          <div className="h-px bg-neutral-200/80 dark:bg-neutral-800" />
 
           {/* Elements & Chrome */}
           <div className="space-y-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-1">
               Document Elements
             </div>
+            <ToggleRow
+              label="Dark PDF Mode"
+              description="Black background with light text (white by default)"
+              checked={settings.darkPdf}
+              onChange={(darkPdf) => onUpdate({ darkPdf })}
+            />
             <ToggleRow
               label="Document Title"
               description="Show title block at top of page 1"
@@ -304,12 +314,12 @@ export function SettingsDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50/60 px-5 py-3.5">
+        <div className="flex items-center justify-between border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/70 px-5 py-3.5">
           <button
             type="button"
             onClick={onReset}
             disabled={isDefault}
-            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-neutral-600 hover:text-neutral-900 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset defaults</span>
@@ -317,7 +327,7 @@ export function SettingsDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-neutral-900 px-4 py-1.5 text-[12.5px] font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-1.5 text-[12.5px] font-medium text-white dark:text-neutral-900 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors cursor-pointer"
           >
             Done
           </button>
